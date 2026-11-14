@@ -2,7 +2,9 @@
 //
 // For the current/target stage (see _shared/stage.ts for the selection rule):
 //   (a) writes the earliest kickoff of that week to stages.first_kickoff_at
-//       — this is what apply-locks uses to auto-lock rosters.
+//       — this is what apply-locks uses to auto-lock rosters — and the
+//       Sunday night game's kickoff to stages.snf_kickoff_at, which closes
+//       the SNF + MNF guess board (0017_open_guess_board.sql).
 //   (b) sets players.on_bye for every player, based on which teams are on
 //       bye that week.
 //
@@ -30,6 +32,7 @@ import {
   getTeams,
   kickoffAt,
 } from "../_shared/tank01.ts";
+import { findPrimetimeGames } from "../_shared/primetime.ts";
 import {
   currentSeason,
   isAddressable,
@@ -93,10 +96,21 @@ Deno.serve(async (req: Request) => {
       if (!earliest || at < earliest) earliest = at;
     }
 
+    // The guess board closes at Sunday night kickoff. Same game detection
+    // sync-scores uses to score it, so the board can't close on one game and
+    // score another. Null (no single SNF game) is written too, so a stale
+    // time never lingers; the board then falls back to the draft's window.
+    const snfId = findPrimetimeGames(games).snf;
+    const snfGame = snfId ? games.find((g) => g.gameID === snfId) : undefined;
+    const snfKickoff = snfGame ? kickoffAt(snfGame) : null;
+
     if (earliest) {
       const { error } = await supabase
         .from("stages")
-        .update({ first_kickoff_at: earliest.toISOString() })
+        .update({
+          first_kickoff_at: earliest.toISOString(),
+          snf_kickoff_at: snfKickoff?.toISOString() ?? null,
+        })
         .eq("id", stage.id);
       if (error) throw new Error(`stages update failed: ${error.message}`);
     }
@@ -152,7 +166,7 @@ Deno.serve(async (req: Request) => {
       `Stage "${stage.name}" (week ${stage.week_num}, ${stage.season_type}, ` +
       `season ${season}): first_kickoff_at=${
         earliest?.toISOString() ?? "null"
-      }, ` +
+      }, snf_kickoff_at=${snfKickoff?.toISOString() ?? "null"}, ` +
       `${byeTeamIds.length} team(s) on bye (${
         byeTeamIds.join(", ") || "none"
       }), ` +
@@ -169,6 +183,7 @@ Deno.serve(async (req: Request) => {
       weekNum: stage.week_num,
       seasonType: stage.season_type,
       firstKickoffAt: earliest?.toISOString() ?? null,
+      snfKickoffAt: snfKickoff?.toISOString() ?? null,
       byeTeamIds,
       gameCount: games.length,
       undatedGames,

@@ -10,13 +10,8 @@ export interface TeamRostersProps {
   picks: RosterPick[];
   playersById: Map<string, Player>;
   currentUserId: string | null;
-  /**
-   * SNF + MNF guesses the viewer is allowed to see, by manager id. Before
-   * kickoff RLS only returns the viewer's own; omit to hide the line.
-   */
+  /** SNF + MNF guesses by manager id (public); omit to hide the line. */
   guessByManager?: Map<string, number>;
-  /** True once guesses are unsealed (kickoff passed / stage locked). */
-  guessesRevealed?: boolean;
 }
 
 /** Flat list of every roster slot in display order, e.g. [QB, RB, RB, WR, WR, TE]. */
@@ -31,7 +26,6 @@ export function TeamRosters({
   playersById,
   currentUserId,
   guessByManager,
-  guessesRevealed = false,
 }: TeamRostersProps) {
   return (
     <PixelPanel raised className="flex flex-col gap-3">
@@ -89,7 +83,7 @@ export function TeamRosters({
                     <span className="text-retro-yellow">{guessByManager.get(manager.id)}</span>
                   ) : (
                     <span className="text-retro-offwhite/30 italic">
-                      {isMe || guessesRevealed ? "no guess" : "sealed"}
+                      no guess
                     </span>
                   )}
                 </p>

@@ -12,6 +12,8 @@ import {
 import { DraftBoard } from "@/app/(app)/draft/DraftBoard";
 import { TeamRosters } from "@/components/draft/TeamRosters";
 import { GuessList } from "@/components/draft/GuessList";
+import { GuessPanel } from "@/components/draft/GuessPanel";
+import { guessLockAt, isGuessWindowOpen } from "@/lib/guessWindow";
 
 /**
  * /draft — the live draft room. Interactive only while the current stage's
@@ -43,6 +45,8 @@ export default async function DraftPage() {
     getDraftGuesses(stage.id),
   ]);
 
+  const guessesOpen = isGuessWindowOpen(stage);
+
   if (stage.status !== "draft_open") {
     const players = picks.length > 0 ? await getPlayers() : [];
     const playersById = new Map(players.map((p) => [p.id, p]));
@@ -65,11 +69,21 @@ export default async function DraftPage() {
             playersById={playersById}
             currentUserId={user?.id ?? null}
             guessByManager={new Map(guesses.map((g) => [g.manager_id, g.guess]))}
-            guessesRevealed={stage.status === "locked"}
           />
         ) : null}
 
-        {stage.status === "locked" && guesses.length > 0 ? (
+        {/* Rosters lock at first kickoff, but the guess board stays open
+            until Sunday night kickoff. */}
+        {guessesOpen ? (
+          <GuessPanel
+            stageId={stage.id}
+            managers={managers}
+            currentUserId={user?.id ?? null}
+            initialGuesses={guesses}
+            open
+            lockAt={guessLockAt(stage)}
+          />
+        ) : stage.status === "locked" && guesses.length > 0 ? (
           <GuessList guesses={guesses} managers={managers} />
         ) : null}
       </div>
@@ -95,7 +109,9 @@ export default async function DraftPage() {
         allPlayers={players}
         currentUserId={user?.id ?? null}
         isCommissioner={profile?.is_commissioner ?? false}
-        myGuess={guesses.find((g) => g.manager_id === user?.id)?.guess ?? null}
+        initialGuesses={guesses}
+        guessesOpen={guessesOpen}
+        guessLockAt={guessLockAt(stage)}
       />
     </div>
   );

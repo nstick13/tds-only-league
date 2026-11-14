@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
-import type { DraftOrderRow, Player, Profile, RosterPick } from "@/lib/types";
+import type { DraftGuess, DraftOrderRow, Player, Profile, RosterPick } from "@/lib/types";
 import { subscribeToDraft } from "@/lib/realtime";
 import { createClient } from "@/lib/supabase/client";
 import { computeCurrentPick } from "@/components/draft/draftLogic";
@@ -9,7 +9,6 @@ import { DraftOrderStrip } from "@/components/draft/DraftOrderStrip";
 import { PlayerPool } from "@/components/draft/PlayerPool";
 import { TeamRosters } from "@/components/draft/TeamRosters";
 import { GuessPanel } from "@/components/draft/GuessPanel";
-import { ROSTER_SIZE } from "@/lib/roster";
 import { draftPlayer, undoPick } from "@/app/(app)/draft/actions";
 import { PixelButton } from "@/components/ui/PixelButton";
 
@@ -21,8 +20,12 @@ export interface DraftBoardProps {
   allPlayers: Player[];
   currentUserId: string | null;
   isCommissioner?: boolean;
-  /** The signed-in manager's SNF + MNF guess for this stage, if they have one. */
-  myGuess: number | null;
+  /** Every SNF + MNF guess for this stage — the board is public. */
+  initialGuesses: DraftGuess[];
+  /** Whether the guess board is still open (see isGuessWindowOpen). */
+  guessesOpen: boolean;
+  /** When the guess board closes (Sunday night kickoff), if known. */
+  guessLockAt: string | null;
 }
 
 export function DraftBoard({
@@ -33,12 +36,14 @@ export function DraftBoard({
   allPlayers,
   currentUserId,
   isCommissioner = false,
-  myGuess,
+  initialGuesses,
+  guessesOpen,
+  guessLockAt,
 }: DraftBoardProps) {
   const [draftOrder, setDraftOrder] = useState(initialDraftOrder);
   const [picks, setPicks] = useState(initialPicks);
   const [error, setError] = useState<string | null>(null);
-  const [guess, setGuess] = useState(myGuess);
+  const [guesses, setGuesses] = useState(initialGuesses);
   const [draftingPlayerId, setDraftingPlayerId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -115,13 +120,10 @@ export function DraftBoard({
     [picks, activeManagerId],
   );
 
-  const isManager = managers.some((m) => m.id === currentUserId);
-  // Only the viewer's own guess is visible during the draft (sealed by RLS).
   const guessByManager = useMemo(
-    () => new Map(currentUserId && guess !== null ? [[currentUserId, guess]] : []),
-    [currentUserId, guess],
+    () => new Map(guesses.map((g) => [g.manager_id, g.guess])),
+    [guesses],
   );
-  const myPickCount = picks.filter((p) => p.manager_id === currentUserId).length;
 
   const handleDraft = useCallback(
     (player: Player) => {
@@ -172,14 +174,15 @@ export function DraftBoard({
         currentUserId={currentUserId}
       />
 
-      {isManager ? (
-        <GuessPanel
-          stageId={stageId}
-          initialGuess={myGuess}
-          finalPickNext={myPickCount === ROSTER_SIZE - 1}
-          onSaved={setGuess}
-        />
-      ) : null}
+      <GuessPanel
+        stageId={stageId}
+        managers={managers}
+        currentUserId={currentUserId}
+        initialGuesses={initialGuesses}
+        open={guessesOpen}
+        lockAt={guessLockAt}
+        onGuessesChange={setGuesses}
+      />
 
       {error ? (
         <div className="border-2 border-retro-red bg-field-light px-3 py-2 font-mono text-lg text-retro-red">

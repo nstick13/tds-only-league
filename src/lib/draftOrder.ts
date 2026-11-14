@@ -66,8 +66,8 @@ export interface GuessSeed {
  * Total points and total TDs are deliberately not consulted — a manager who
  * scored less overall still wins the tie if they had more TE points.
  *
- * A manager with no guess (only possible when the commissioner drafted for
- * them) sorts behind everyone who did guess, ordered among themselves by the
+ * A manager with no guess (the guess is optional and separate from the
+ * draft) sorts behind everyone who did guess, ordered among themselves by the
  * same position tiebreakers.
  *
  * `random` is injectable so tests can pin the coin flip.

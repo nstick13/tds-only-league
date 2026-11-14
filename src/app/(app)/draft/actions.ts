@@ -7,7 +7,7 @@ import { getStageById } from "@/lib/db/stages";
 import { getDraftOrder } from "@/lib/db/draftOrder";
 import { getRosterPicks } from "@/lib/db/roster";
 import { getMyProfile } from "@/lib/db/profiles";
-import { ROSTER_SIZE } from "@/lib/roster";
+import { isGuessWindowOpen } from "@/lib/guessWindow";
 import type { Player, Position } from "@/lib/types";
 import {
   computeCurrentPick,
@@ -116,30 +116,6 @@ export async function draftPlayer(
     return { ok: false, error: `${slotPosition} slot is already full for that manager.` };
   }
 
-  // League rule: your SNF + MNF guess has to be in before your final pick.
-  // A commissioner drafting for someone is exempt — they may be covering for
-  // a manager who isn't around to guess (that manager then picks last next
-  // week; see seedRoundOneFromGuesses).
-  const isFinalPick =
-    picks.filter((p) => p.manager_id === pickForManagerId).length === ROSTER_SIZE - 1;
-  if (isFinalPick && !commissionerOverride) {
-    const { data: guess, error: guessError } = await supabase
-      .from("draft_guesses")
-      .select("guess")
-      .eq("stage_id", stageId)
-      .eq("manager_id", pickForManagerId)
-      .maybeSingle();
-    if (guessError) {
-      return { ok: false, error: `Could not check your guess: ${guessError.message}` };
-    }
-    if (!guess) {
-      return {
-        ok: false,
-        error: "Enter your SNF + MNF total guess before making your final pick.",
-      };
-    }
-  }
-
   const { error: insertError } = await supabase.from("roster_picks").insert({
     stage_id: stageId,
     manager_id: pickForManagerId,
@@ -170,9 +146,11 @@ const MAX_GUESS = 300;
 
 /**
  * Saves the signed-in manager's guess at this stage's combined Sunday Night
- * + Monday Night final score. Can be changed freely until kickoff; RLS
- * (0015_primetime_guesses.sql) enforces that window and keeps the guess
- * hidden from other managers until then.
+ * + Monday Night final score. It's its own game, separate from picks: open
+ * from the draft opening until Sunday night kickoff, visible to everyone, and
+ * no two managers may hold the same number (changing yours frees the old
+ * one). RLS and a trigger (0017_open_guess_board.sql) enforce all of that;
+ * the checks here just give friendlier errors.
  */
 export async function saveGuess(
   stageId: number,
@@ -194,8 +172,8 @@ export async function saveGuess(
   if (!stage) {
     return { ok: false, error: "Stage not found." };
   }
-  if (stage.status !== "draft_open") {
-    return { ok: false, error: "Guesses are locked for this stage." };
+  if (!isGuessWindowOpen(stage)) {
+    return { ok: false, error: "Guesses are locked for this week." };
   }
 
   const { error } = await supabase.from("draft_guesses").upsert(
@@ -208,17 +186,21 @@ export async function saveGuess(
     { onConflict: "stage_id,manager_id" },
   );
   if (error) {
+    if (error.code === "23505" || error.message.includes("draft_guess_taken")) {
+      return { ok: false, error: `${guess} is already taken — pick another number.` };
+    }
     // The RLS window check is the authority on kickoff; a rejection here
-    // almost always means the games have started.
+    // almost always means Sunday night has kicked off.
     return {
       ok: false,
       error: error.message.includes("row-level security")
-        ? "Guesses are locked — kickoff has passed."
+        ? "Guesses are locked — Sunday night has kicked off."
         : `Could not save guess: ${error.message}`,
     };
   }
 
   revalidatePath("/draft");
+  revalidatePath("/");
   return { ok: true };
 }
 

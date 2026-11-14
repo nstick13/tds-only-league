@@ -51,6 +51,13 @@ export interface Stage {
   week_num: number | null;
   status: StageStatus;
   first_kickoff_at: string | null;
+  /** Sunday night game's kickoff, from sync-schedule. Closes the guess board. */
+  snf_kickoff_at: string | null;
+  /**
+   * True: guesses are public, one number per manager, editable until SNF
+   * kickoff. False: the pre-0017 sealed rule (weeks 1–10 of 2026).
+   */
+  open_guess_board: boolean;
   /** Sunday Night game's combined final score, recorded by sync-scores. Null until it's over. */
   snf_total: number | null;
   /** Monday Night game's combined final score, recorded by sync-scores. Null until it's over. */

@@ -34,8 +34,7 @@ export async function loadStageBoard(
     getRosterPicks(stage.id),
     getStagePlayerStats(stage.id),
     finalized ? getWeeklyResults(stage.id) : Promise.resolve([]),
-    // RLS returns only the viewer's own guess until kickoff, so nobody's
-    // sealed guess can leak through the standings.
+    // Guesses are public (0017_open_guess_board.sql).
     getDraftGuesses(stage.id),
   ]);
   const guessByManager = new Map(guesses.map((g) => [g.manager_id, g.guess]));
