@@ -49,6 +49,6 @@ jobs:
           set -euo pipefail
           for fn in sync-players sync-schedule sync-scores apply-locks; do
             echo "::group::Deploying $fn"
-            supabase functions deploy "$fn" --project-ref "$PROJECT_REF"
+            supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --yes
             echo "::endgroup::"
           done
