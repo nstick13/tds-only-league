@@ -2,13 +2,23 @@
 
 import { useEffect, useRef } from "react";
 import { PixelPanel } from "@/components/ui/PixelPanel";
-import type { DraftOrderRow, Profile } from "@/lib/types";
+import type { DraftOrderRow, Player, Profile, RosterPick } from "@/lib/types";
 
 export interface DraftOrderStripProps {
   draftOrder: DraftOrderRow[];
   managers: Profile[];
   currentPickNumber: number | null;
   currentUserId: string | null;
+  /** Picks made so far; matched to the strip by pick_number. */
+  picks: RosterPick[];
+  playersById: Map<string, Player>;
+}
+
+/** "Josh Allen" → "J. Allen", so it fits a strip tile. */
+function shortName(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length < 2) return name;
+  return `${parts[0][0]}. ${parts.slice(1).join(" ")}`;
 }
 
 function nameFor(managers: Profile[], managerId: string | null): string {
@@ -23,7 +33,16 @@ export function DraftOrderStrip({
   managers,
   currentPickNumber,
   currentUserId,
+  picks,
+  playersById,
 }: DraftOrderStripProps) {
+  const playerByPick = new Map<number, Player>();
+  for (const pick of picks) {
+    if (pick.pick_number === null) continue;
+    const player = playersById.get(pick.player_id);
+    if (player) playerByPick.set(pick.pick_number, player);
+  }
+
   const onTheClock =
     currentPickNumber !== null
       ? draftOrder.find((r) => r.pick_number === currentPickNumber)
@@ -70,24 +89,35 @@ export function DraftOrderStrip({
           const isCurrent = row.pick_number === currentPickNumber;
           const isPast =
             currentPickNumber !== null && row.pick_number < currentPickNumber;
+          const drafted = playerByPick.get(row.pick_number);
+          const managerName = nameFor(managers, row.manager_id);
           return (
             <div
               key={row.pick_number}
               ref={isCurrent ? currentPickRef : undefined}
               className={[
-                "flex flex-col items-center justify-center shrink-0 w-16 h-14 border-2 px-1",
+                "flex flex-col items-center justify-center shrink-0 w-20 h-16 border-2 px-1",
                 isCurrent
                   ? "border-retro-yellow bg-retro-yellow text-field"
                   : isPast
-                    ? "border-retro-offwhite/20 bg-field-dark text-retro-offwhite/40"
+                    ? "border-retro-offwhite/20 bg-field-dark text-retro-offwhite/60"
                     : "border-retro-offwhite/40 bg-field text-retro-offwhite",
               ].join(" ")}
-              title={nameFor(managers, row.manager_id)}
+              title={
+                drafted
+                  ? `${managerName}: ${drafted.name} (${drafted.position})`
+                  : managerName
+              }
             >
               <span className="font-pixel text-[9px]">#{row.pick_number}</span>
               <span className="font-mono text-[11px] truncate w-full text-center">
-                {nameFor(managers, row.manager_id)}
+                {managerName}
               </span>
+              {drafted ? (
+                <span className="font-mono text-[11px] truncate w-full text-center text-retro-yellow">
+                  {shortName(drafted.name)} {drafted.position}
+                </span>
+              ) : null}
             </div>
           );
         })}

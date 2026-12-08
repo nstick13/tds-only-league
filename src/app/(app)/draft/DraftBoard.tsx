@@ -172,6 +172,8 @@ export function DraftBoard({
         managers={managers}
         currentPickNumber={currentPickNumber}
         currentUserId={currentUserId}
+        picks={picks}
+        playersById={playersById}
       />
 
       <GuessPanel
