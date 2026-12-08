@@ -1,6 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Press_Start_2P, VT323 } from "next/font/google";
+import {
+  Cabin_Sketch,
+  Old_Standard_TT,
+  Patrick_Hand,
+  Playfair_Display,
+  Press_Start_2P,
+  UnifrakturMaguntia,
+  VT323,
+} from "next/font/google";
+import { cookies } from "next/headers";
 import "./globals.css";
+import { THEME_COOKIE, resolveTheme } from "@/lib/themes";
+import { ThemeDecor } from "@/components/theme/ThemeDecor";
 
 // Retro font pairing for the whole app:
 // - Press Start 2P: headings, labels, scores (blocky 8-bit display type)
@@ -18,6 +29,58 @@ const vt323 = VT323({
   variable: "--font-vt323",
   display: "swap",
 });
+
+// Theme fonts. Not preloaded: only the chosen theme's faces get downloaded.
+// Chalkboard
+const cabinSketch = Cabin_Sketch({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-cabin-sketch",
+  display: "swap",
+  preload: false,
+});
+const patrickHand = Patrick_Hand({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-patrick-hand",
+  display: "swap",
+  preload: false,
+});
+// Box Score
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["700", "900"],
+  variable: "--font-playfair",
+  display: "swap",
+  preload: false,
+});
+const oldStandard = Old_Standard_TT({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-old-standard",
+  display: "swap",
+  preload: false,
+});
+
+const blackletter = UnifrakturMaguntia({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-blackletter",
+  display: "swap",
+  preload: false,
+});
+
+const fontVariables = [
+  pressStart2P,
+  vt323,
+  cabinSketch,
+  patrickHand,
+  playfair,
+  oldStandard,
+  blackletter,
+]
+  .map((f) => f.variable)
+  .join(" ");
 
 export const metadata: Metadata = {
   title: "TD's Only League",
@@ -37,21 +100,46 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#07301d",
-  // The scoreboard is dense on a phone; let people pinch it if they want.
-  width: "device-width",
-  initialScale: 1,
+// Browser chrome color per theme: each theme's field-dark.
+const THEME_COLOR: Record<string, string> = {
+  field: "#07301d",
+  buckeyes: "#420606",
+  browns: "#221504",
+  chalkboard: "#141c17",
+  boxscore: "#e3d9c0",
+  arcade: "#000000",
 };
 
-export default function RootLayout({
+async function currentTheme(): Promise<string> {
+  const store = await cookies();
+  return resolveTheme(store.get(THEME_COOKIE)?.value);
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  return {
+    themeColor: THEME_COLOR[await currentTheme()] ?? THEME_COLOR.field,
+    // The scoreboard is dense on a phone; let people pinch it if they want.
+    width: "device-width",
+    initialScale: 1,
+  };
+}
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const theme = await currentTheme();
   return (
-    <html lang="en" className={`${pressStart2P.variable} ${vt323.variable}`}>
-      <body>{children}</body>
+    <html
+      lang="en"
+      data-theme={theme}
+      className={fontVariables}
+    >
+      <body>
+        <ThemeDecor />
+        {children}
+      </body>
     </html>
   );
 }

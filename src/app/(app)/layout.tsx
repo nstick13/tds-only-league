@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/db/profiles";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { DataFreshness } from "@/components/DataFreshness";
+import { ThemeMasthead } from "@/components/theme/ThemeMasthead";
 
 /**
  * Authenticated app shell. Every route under src/app/(app)/ renders inside
@@ -42,9 +43,10 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="bg-field-dark border-b-4 border-retro-offwhite">
+      <ThemeMasthead />
+      <header className="ui-header bg-field-dark border-b-4 border-retro-offwhite">
         <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <Link href="/" className="font-pixel text-xs sm:text-sm text-retro-yellow leading-relaxed">
+          <Link href="/" className="ui-logo font-pixel text-xs sm:text-sm text-retro-yellow leading-relaxed">
             TD&apos;s Only
           </Link>
 

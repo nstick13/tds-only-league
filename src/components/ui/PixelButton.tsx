@@ -26,6 +26,8 @@ export const PixelButton = forwardRef<HTMLButtonElement, PixelButtonProps>(
       <button
         ref={ref}
         className={[
+          // ui-button-* are hooks for theme styling in globals.css.
+          `ui-button ui-button-${variant}`,
           "font-pixel text-xs sm:text-sm uppercase px-4 py-3 border-4",
           "shadow-pixel active:translate-x-[2px] active:translate-y-[2px] active:shadow-pixel-sm",
           "transition-transform disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-x-0 disabled:active:translate-y-0 disabled:active:shadow-pixel",

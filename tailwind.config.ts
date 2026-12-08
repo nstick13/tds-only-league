@@ -8,27 +8,28 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Gridiron background tones — a night-game football field. Kept
-        // dark enough that offwhite/yellow text stays high-contrast and
-        // dark text on the yellow buttons still reads.
+        // Every color is a CSS variable (RGB channels) so a theme can swap
+        // the whole palette — see src/lib/themes.ts and globals.css. The
+        // names are roles from the original gridiron theme: "field" is the
+        // background family, "retro-yellow" the main accent, and so on.
         field: {
-          DEFAULT: "#0f5132", // rich turf green (app background)
-          dark: "#07301d", // end-zone shadow (nav/header, deep panels)
-          light: "#178a4c", // brighter grass (cards/panels)
+          DEFAULT: "rgb(var(--c-field) / <alpha-value>)", // app background
+          dark: "rgb(var(--c-field-dark) / <alpha-value>)", // nav/header, deep panels
+          light: "rgb(var(--c-field-light) / <alpha-value>)", // cards/panels
         },
-        // NES-style saturated accents — brightened for readability.
         retro: {
-          red: "#ff5a5f",
-          blue: "#4f8cff",
-          yellow: "#ffdd00",
-          green: "#7bffa3",
-          offwhite: "#fbf8ef",
+          red: "rgb(var(--c-red) / <alpha-value>)", // errors, danger
+          blue: "rgb(var(--c-blue) / <alpha-value>)",
+          yellow: "rgb(var(--c-yellow) / <alpha-value>)", // primary accent
+          green: "rgb(var(--c-green) / <alpha-value>)", // "you", success
+          offwhite: "rgb(var(--c-offwhite) / <alpha-value>)", // body text
         },
       },
       fontFamily: {
-        // Set from next/font/google in src/app/layout.tsx via CSS variables.
-        pixel: ["var(--font-press-start)", "monospace"],
-        mono: ["var(--font-vt323)", "monospace"],
+        // Theme-controlled (see globals.css). "pixel" is the display face,
+        // "mono" the body face; the default theme uses Press Start 2P + VT323.
+        pixel: ["var(--font-display)"],
+        mono: ["var(--font-body)"],
       },
       borderRadius: {
         none: "0px",
@@ -40,8 +41,8 @@ const config: Config = {
         thin: "2px",
       },
       boxShadow: {
-        pixel: "4px 4px 0 0 #000",
-        "pixel-sm": "2px 2px 0 0 #000",
+        pixel: "4px 4px 0 0 rgb(var(--c-shadow))",
+        "pixel-sm": "2px 2px 0 0 rgb(var(--c-shadow))",
       },
     },
   },

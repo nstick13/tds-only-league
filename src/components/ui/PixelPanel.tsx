@@ -18,8 +18,9 @@ export function PixelPanel({
   return (
     <div
       className={[
-        "bg-field-light border-4 border-retro-offwhite p-4",
-        raised ? "shadow-pixel" : "",
+        // ui-panel / ui-raised are hooks for theme styling in globals.css.
+        "ui-panel bg-field-light border-4 border-retro-offwhite p-4",
+        raised ? "ui-raised shadow-pixel" : "",
         className,
       ].join(" ")}
       {...props}

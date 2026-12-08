@@ -1,0 +1,62 @@
+/**
+ * App color themes. The palettes themselves live in src/app/globals.css
+ * (as CSS variables keyed on <html data-theme="...">); this list is what the
+ * picker shows and what the theme cookie may hold. Keep the two in step.
+ *
+ * The choice is per device (a cookie), not per account, so it needs no
+ * database change and renders server-side with no flash of the default.
+ */
+export const THEME_COOKIE = "theme";
+
+export interface ThemeOption {
+  id: string;
+  label: string;
+  blurb: string;
+  /** Swatches for the picker: background, panel, accent. */
+  swatches: [string, string, string];
+}
+
+export const THEMES: ThemeOption[] = [
+  {
+    id: "field",
+    label: "Night Game",
+    blurb: "The original: turf green and yellow.",
+    swatches: ["#0f5132", "#178a4c", "#ffdd00"],
+  },
+  {
+    id: "buckeyes",
+    label: "Buckeyes",
+    blurb: "Scarlet and gray.",
+    swatches: ["#8a0b0b", "#b01616", "#d7dbe0"],
+  },
+  {
+    id: "browns",
+    label: "Browns",
+    blurb: "Brown and orange.",
+    swatches: ["#3b2408", "#5c3810", "#ff6a1a"],
+  },
+  {
+    id: "chalkboard",
+    label: "Chalkboard",
+    blurb: "X's and O's on the slate.",
+    swatches: ["#233029", "#ecede6", "#f7e678"],
+  },
+  {
+    id: "boxscore",
+    label: "Box Score",
+    blurb: "Monday morning newsprint.",
+    swatches: ["#f4efe1", "#1a1814", "#173a7a"],
+  },
+  {
+    id: "arcade",
+    label: "Arcade Blitz",
+    blurb: "Neon, scanlines, insert coin.",
+    swatches: ["#0a0a14", "#ff2bd6", "#22f0ff"],
+  },
+];
+
+export const DEFAULT_THEME = "field";
+
+export function resolveTheme(value: string | undefined | null): string {
+  return THEMES.some((t) => t.id === value) ? (value as string) : DEFAULT_THEME;
+}
