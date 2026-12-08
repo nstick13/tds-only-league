@@ -5,6 +5,7 @@ import { NotificationToggle } from "@/components/settings/NotificationToggle";
 import { ThemePicker } from "@/components/settings/ThemePicker";
 import { cookies } from "next/headers";
 import { THEME_COOKIE, resolveTheme } from "@/lib/themes";
+import { getReigning } from "@/lib/db/reigning";
 
 /**
  * Manager settings: display name and per-device push notifications. The app
@@ -23,6 +24,10 @@ export default async function SettingsPage({
   // Without VAPID keys nothing can be sent, so the toggle is hidden rather
   // than offering a switch that silently does nothing.
   const theme = resolveTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const reigning = await getReigning();
+  const lockedLastPlace = reigning.lastPlaceIds.has(profile.id)
+    ? (reigning.stage?.name ?? "last week")
+    : null;
 
   const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim() ?? "";
 
@@ -32,7 +37,7 @@ export default async function SettingsPage({
         initialName={profile.display_name ?? ""}
         welcome={searchParams.welcome === "1"}
       />
-      <ThemePicker initialTheme={theme} />
+      <ThemePicker initialTheme={theme} lockedLastPlace={lockedLastPlace} />
       {vapidPublicKey ? (
         <NotificationToggle vapidPublicKey={vapidPublicKey} />
       ) : null}

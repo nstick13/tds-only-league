@@ -462,10 +462,102 @@ body > :not(.theme-decor) {
   50% { opacity: 0; }
 }
 
+/* ========================== Loser's Theme ============================ */
+/* Forced on last week's last-place finisher (see getReigning). Pastel,
+   Comic-Sans-ish, stickers everywhere. A light theme, like Box Score. */
+[data-theme="loser"] {
+  color-scheme: light;
+  --c-field: 255 230 243; /* #ffe6f3 bubblegum */
+  --c-field-dark: 255 214 236; /* #ffd6ec */
+  --c-field-light: 255 250 253;
+  --c-red: 214 40 57;
+  --c-blue: 33 150 243;
+  --c-yellow: 124 58 237; /* grape-purple accent */
+  --c-green: 22 163 74;
+  --c-offwhite: 61 37 90; /* #3d255a text */
+  --c-shadow: 255 160 205; /* pink drop shadows */
+  --font-display: var(--font-comic), "Comic Sans MS", cursive;
+  --font-body: var(--font-comic), "Comic Sans MS", cursive;
+}
+[data-theme="loser"] body {
+  font-size-adjust: 0.42;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg opacity='.22'%3E%3Cpolygon points='30,8 36,24 53,24 39,34 44,51 30,41 16,51 21,34 7,24 24,24' fill='%23f5c518'/%3E%3Cpolygon points='150,100 155,113 169,113 158,121 162,135 150,127 138,135 142,121 131,113 145,113' fill='%23f5c518'/%3E%3Ccircle cx='180' cy='30' r='9' fill='%2393c5fd'/%3E%3Ccircle cx='60' cy='170' r='7' fill='%23a7f3d0'/%3E%3Ctext x='18' y='110' font-family='Comic Sans MS,cursive' font-weight='700' font-size='15' fill='%237c3aed' transform='rotate(-12 18 110)'%3EGOOD TRY!%3C/text%3E%3Ctext x='110' y='200' font-family='Comic Sans MS,cursive' font-weight='700' font-size='13' fill='%23ec4899' transform='rotate(8 110 200)'%3Eyou tried %E2%9C%A8%3C/text%3E%3C/g%3E%3C/svg%3E");
+}
+[data-theme="loser"] :is(h1, h2, h3, h4, .font-pixel) {
+  font-size-adjust: 0.62;
+  font-weight: 700;
+}
+[data-theme="loser"] h1 {
+  background: linear-gradient(90deg, #ef4444, #f97316, #eab308, #22c55e, #3b82f6, #a855f7);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+[data-theme="loser"] .ui-panel {
+  border-radius: 22px;
+  border-style: dashed;
+  border-color: rgb(var(--c-yellow) / 0.55);
+  background-color: rgb(var(--c-field-light) / 0.92);
+}
+[data-theme="loser"] .ui-raised {
+  box-shadow: 6px 6px 0 rgb(var(--c-shadow));
+}
+[data-theme="loser"] .ui-header {
+  background: rgb(var(--c-field-dark));
+  border-bottom: 4px dotted rgb(var(--c-yellow) / 0.6);
+}
+[data-theme="loser"] .ui-button {
+  border-radius: 999px;
+  border-width: 3px;
+  box-shadow: 0 4px 0 rgb(var(--c-shadow));
+}
+[data-theme="loser"] .ui-button-primary {
+  background: linear-gradient(90deg, #ef4444, #f97316, #eab308, #22c55e, #3b82f6, #a855f7);
+  color: #fff;
+  border-color: #fff;
+  text-shadow: 0 1px 2px rgb(61 37 90 / 0.8);
+}
+[data-theme="loser"] .ui-button-secondary {
+  background: #fff;
+  border-color: rgb(var(--c-yellow) / 0.5);
+}
+[data-theme="loser"] tbody tr:nth-child(odd) {
+  background: rgb(255 255 255 / 0.6);
+}
+[data-theme="loser"] .decor-loser-ribbon {
+  display: block;
+  right: 14px;
+  bottom: 14px;
+  width: 96px;
+  z-index: 40;
+  transform-origin: 50% 20%;
+  animation: loser-wiggle 3s ease-in-out infinite;
+  filter: drop-shadow(2px 3px 0 rgb(0 0 0 / 0.15));
+}
+.decor-loser-ribbon text {
+  font-family: var(--font-comic), "Comic Sans MS", cursive;
+}
+@keyframes loser-wiggle {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+/* Shown (only to the last-place manager) above the nav. */
+.loser-banner {
+  padding: 0.5rem 1rem;
+  text-align: center;
+  font-family: var(--font-comic), "Comic Sans MS", cursive;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #3d255a;
+  background: linear-gradient(90deg, #fde68a, #fbcfe8, #bfdbfe, #bbf7d0, #fde68a);
+  border-bottom: 3px dashed #7c3aed;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-theme="arcade"] .decor-arcade-grid,
   [data-theme="arcade"] .decor-crt,
-  .marquee-arcade-blink {
+  .marquee-arcade-blink,
+  [data-theme="loser"] .decor-loser-ribbon {
     animation: none;
   }
 }

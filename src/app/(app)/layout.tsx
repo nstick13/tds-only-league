@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/db/profiles";
+import { crownName, getReigning } from "@/lib/db/reigning";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { DataFreshness } from "@/components/DataFreshness";
 import { ThemeMasthead } from "@/components/theme/ThemeMasthead";
@@ -25,8 +26,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     redirect("/login");
   }
 
-  const profile = await getMyProfile();
-  const displayName = profile?.display_name ?? user.email ?? "Manager";
+  const [profile, reigning] = await Promise.all([getMyProfile(), getReigning()]);
+  const displayName = crownName(
+    profile?.display_name ?? user.email ?? "Manager",
+    user.id,
+    reigning,
+  );
+  const isLastPlace = reigning.lastPlaceIds.has(user.id);
 
   // Two destinations only: the draft board, and everything else. The league
   // page at / carries this week's standings, the season table and every past
@@ -43,6 +49,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col">
+      {isLastPlace ? (
+        <div className="loser-banner">
+          🏅 Participation Trophy Edition · You finished last in{" "}
+          {reigning.stage?.name ?? "last week"}. Your theme comes back when the next week
+          is final. 🏅
+        </div>
+      ) : null}
       <ThemeMasthead />
       <header className="ui-header bg-field-dark border-b-4 border-retro-offwhite">
         <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">

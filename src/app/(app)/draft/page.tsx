@@ -8,6 +8,8 @@ import {
   getMyProfile,
   getPlayers,
   getRosterPicks,
+  getReigning,
+  crownName,
 } from "@/lib/db";
 import { DraftBoard } from "@/app/(app)/draft/DraftBoard";
 import { TeamRosters } from "@/components/draft/TeamRosters";
@@ -39,11 +41,17 @@ export default async function DraftPage() {
     );
   }
 
-  const [managers, picks, guesses] = await Promise.all([
+  const [plainManagers, picks, guesses, reigning] = await Promise.all([
     getManagers(),
     getRosterPicks(stage.id),
     getDraftGuesses(stage.id),
+    getReigning(),
   ]);
+  // Last week's winner drafts with a crown on.
+  const managers = plainManagers.map((m) => ({
+    ...m,
+    display_name: crownName(m.display_name ?? "Manager", m.id, reigning),
+  }));
 
   const guessesOpen = isGuessWindowOpen(stage);
 

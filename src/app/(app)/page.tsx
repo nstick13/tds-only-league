@@ -4,12 +4,19 @@ import { StandingsTable, type StandingsRow } from "@/components/standings/Standi
 import { ExpandableStandings } from "@/components/standings/ExpandableStandings";
 import { PastWeekSection } from "@/components/standings/PastWeekSection";
 import { loadStageBoard } from "@/components/standings/board";
+import { AwardsPanel } from "@/components/standings/AwardsPanel";
+import { getStagePlayerStats } from "@/components/standings/queries";
+import { computeAwards } from "@/lib/awards";
 import {
   getAllWeeklyResults,
   getCurrentStage,
   getManagers,
   getPlayers,
+  getReigning,
+  getRosterPicks,
   getStages,
+  getWeeklyResults,
+  crownName,
 } from "@/lib/db";
 import type { Player, Profile, Stage, WeeklyResult } from "@/lib/types";
 
@@ -24,16 +31,22 @@ import type { Player, Profile, Stage, WeeklyResult } from "@/lib/types";
  * those paths here so old bookmarks still land somewhere sensible.
  */
 export default async function LeaguePage() {
-  const [stages, allResults, managers, currentStage, players] = await Promise.all([
+  const [stages, allResults, managers, currentStage, players, reigning] = await Promise.all([
     getStages(),
     getAllWeeklyResults(),
     getManagers(),
     getCurrentStage(),
     getPlayers(),
+    getReigning(),
   ]);
 
   const nameByManagerId = new Map<string, string>(
     managers.map((m: Profile) => [m.id, m.display_name ?? "Manager"]),
+  );
+  // The reigning champ wears a crown on this week's board and the season
+  // table, not in past weeks, where it would read as that week's result.
+  const crownedNameByManagerId = new Map<string, string>(
+    [...nameByManagerId].map(([id, name]) => [id, crownName(name, id, reigning)]),
   );
   const playerById = new Map<string, Player>(players.map((p: Player) => [p.id, p]));
 
@@ -42,19 +55,27 @@ export default async function LeaguePage() {
     .filter((s: Stage) => s.status === "finalized")
     .sort((a: Stage, b: Stage) => b.ordinal - a.ordinal);
 
-  const [currentBoard, pastBoards] = await Promise.all([
+  const awardsStage = reigning.stage;
+  const [currentBoard, pastBoards, awards] = await Promise.all([
     currentStage && currentStage.status !== "upcoming"
-      ? loadStageBoard(currentStage, nameByManagerId, playerById)
+      ? loadStageBoard(currentStage, crownedNameByManagerId, playerById)
       : Promise.resolve(null),
     Promise.all(
       finalizedStages.map((s: Stage) => loadStageBoard(s, nameByManagerId, playerById)),
     ),
+    awardsStage
+      ? Promise.all([
+          getRosterPicks(awardsStage.id),
+          getStagePlayerStats(awardsStage.id),
+          getWeeklyResults(awardsStage.id),
+        ]).then(([picks, stats, results]) => computeAwards(picks, stats, results))
+      : Promise.resolve(null),
   ]);
 
   const finalizedIds = new Set(finalizedStages.map((s: Stage) => s.id));
   const seasonRows = buildSeasonLeaderboard(
     allResults.filter((r: WeeklyResult) => finalizedIds.has(r.stage_id) && r.finalized_at),
-    nameByManagerId,
+    crownedNameByManagerId,
   );
 
   return (
@@ -103,6 +124,15 @@ export default async function LeaguePage() {
           </p>
         )}
       </PixelPanel>
+
+      {awardsStage && awards ? (
+        <AwardsPanel
+          stageName={awardsStage.name}
+          awards={awards}
+          nameByManagerId={nameByManagerId}
+          playerById={playerById}
+        />
+      ) : null}
 
       {/* Season */}
       <PixelPanel raised className="flex flex-col gap-4">

@@ -106,6 +106,30 @@ export function ThemeDecor() {
         <path d="M30 120 Q22 150 40 168" fill="none" stroke="#6b4a2b" strokeWidth="6" opacity="0.07" />
       </svg>
 
+      {/* Loser's Theme: a participation ribbon pinned to the corner. */}
+      <svg className="decor decor-loser-ribbon" viewBox="0 0 140 190">
+        <path d="M45 95 L25 185 L50 168 L62 188 L72 100Z" fill="#7c3aed" />
+        <path d="M95 95 L115 185 L90 168 L78 188 L68 100Z" fill="#a78bfa" />
+        <g fill="#f5c518" stroke="#d4a000" strokeWidth="2">
+          {Array.from({ length: 16 }, (_, i) => (
+            <circle
+              key={i}
+              cx={70 + 52 * Math.cos((i * Math.PI) / 8)}
+              cy={70 + 52 * Math.sin((i * Math.PI) / 8)}
+              r="14"
+            />
+          ))}
+          <circle cx="70" cy="70" r="54" />
+        </g>
+        <circle cx="70" cy="70" r="40" fill="#fff8d6" stroke="#d4a000" strokeWidth="2" />
+        <text x="70" y="66" textAnchor="middle" fontSize="13" fontWeight="700" fill="#3d255a">
+          PARTICI-
+        </text>
+        <text x="70" y="82" textAnchor="middle" fontSize="13" fontWeight="700" fill="#3d255a">
+          PANT
+        </text>
+      </svg>
+
       {/* Arcade: sunset, neon grid floor, CRT glass. */}
       <div className="decor decor-arcade-sun" />
       <div className="decor decor-arcade-grid" />

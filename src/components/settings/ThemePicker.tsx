@@ -8,12 +8,20 @@ import { THEMES, THEME_COOKIE } from "@/lib/themes";
  * Pick a color theme for this device. Applies instantly by swapping
  * data-theme on <html>, and saves a cookie so the server renders it next time.
  */
-export function ThemePicker({ initialTheme }: { initialTheme: string }) {
+export function ThemePicker({
+  initialTheme,
+  lockedLastPlace = null,
+}: {
+  initialTheme: string;
+  /** Week name when this manager finished last and is stuck in the Loser's Theme. */
+  lockedLastPlace?: string | null;
+}) {
   const [theme, setTheme] = useState(initialTheme);
 
   function choose(id: string) {
     setTheme(id);
-    document.documentElement.dataset.theme = id;
+    // Saved for later, but the Loser's Theme stays on screen until it ends.
+    if (!lockedLastPlace) document.documentElement.dataset.theme = id;
     document.cookie = `${THEME_COOKIE}=${id}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
   }
 
@@ -23,6 +31,12 @@ export function ThemePicker({ initialTheme }: { initialTheme: string }) {
       <p className="font-mono text-base text-retro-offwhite/80">
         Saved on this device only.
       </p>
+      {lockedLastPlace ? (
+        <p className="font-mono text-base text-retro-red">
+          You finished last in {lockedLastPlace}, so you&apos;re in the Loser&apos;s Theme until
+          the next week is final. Pick what you want back afterwards.
+        </p>
+      ) : null}
       <div className="flex flex-col gap-2" role="radiogroup" aria-label="Theme">
         {THEMES.map((t) => {
           const selected = t.id === theme;

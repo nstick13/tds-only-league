@@ -12,3 +12,4 @@ export * from "./draftOrder";
 export * from "./guesses";
 export * from "./results";
 export * from "./sync";
+export * from "./reigning";

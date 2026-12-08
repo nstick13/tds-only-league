@@ -57,6 +57,13 @@ export const THEMES: ThemeOption[] = [
 
 export const DEFAULT_THEME = "field";
 
+/**
+ * Forced on whoever finished last in the latest finalized week, until the
+ * next week is final. Not in THEMES: nobody can pick it, and a cookie
+ * holding it is ignored.
+ */
+export const LOSER_THEME = "loser";
+
 export function resolveTheme(value: string | undefined | null): string {
   return THEMES.some((t) => t.id === value) ? (value as string) : DEFAULT_THEME;
 }
