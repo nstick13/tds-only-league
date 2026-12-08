@@ -53,6 +53,24 @@ export const THEMES: ThemeOption[] = [
     blurb: "Neon, scanlines, insert coin.",
     swatches: ["#0a0a14", "#ff2bd6", "#22f0ff"],
   },
+  {
+    id: "tailgate",
+    label: "Tailgate",
+    blurb: "Parking lot, grill smoke, cooler blue.",
+    swatches: ["#2a2a2d", "#c8102e", "#38bdf8"],
+  },
+  {
+    id: "tundra",
+    label: "Frozen Tundra",
+    blurb: "Snow game. Bring gloves.",
+    swatches: ["#0f2733", "#e6f4fb", "#7dd3fc"],
+  },
+  {
+    id: "mondaynight",
+    label: "Monday Night",
+    blurb: "Prime time broadcast, under the lights.",
+    swatches: ["#05070d", "#1b2233", "#f5b700"],
+  },
 ];
 
 export const DEFAULT_THEME = "field";

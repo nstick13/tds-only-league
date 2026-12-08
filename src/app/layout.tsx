@@ -123,6 +123,9 @@ const THEME_COLOR: Record<string, string> = {
   chalkboard: "#141c17",
   boxscore: "#e3d9c0",
   arcade: "#000000",
+  tailgate: "#1c1c1f",
+  tundra: "#081820",
+  mondaynight: "#000000",
   loser: "#ffd6ec",
 };
 

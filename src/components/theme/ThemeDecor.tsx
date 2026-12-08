@@ -106,6 +106,22 @@ export function ThemeDecor() {
         <path d="M30 120 Q22 150 40 168" fill="none" stroke="#6b4a2b" strokeWidth="6" opacity="0.07" />
       </svg>
 
+      {/* Tailgate: painted parking-stall lines and grill smoke. */}
+      <div className="decor decor-tailgate-lines" />
+      <div className="decor decor-tailgate-smoke">
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
+
+      {/* Frozen Tundra: two layers of falling snow. */}
+      <div className="decor decor-snow decor-snow-near" />
+      <div className="decor decor-snow decor-snow-far" />
+
+      {/* Monday Night: stadium light glare from the top corners. */}
+      <div className="decor decor-mnf-lights" />
+
       {/* Loser's Theme: a participation ribbon pinned to the corner. */}
       <svg className="decor decor-loser-ribbon" viewBox="0 0 140 190">
         <path d="M45 95 L25 185 L50 168 L62 188 L72 100Z" fill="#7c3aed" />

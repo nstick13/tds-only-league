@@ -70,7 +70,8 @@
    above it. */
 .decor,
 .masthead-paper,
-.marquee-arcade {
+.marquee-arcade,
+.bug-mnf {
   display: none;
 }
 .decor {
@@ -462,6 +463,287 @@ body > :not(.theme-decor) {
   50% { opacity: 0; }
 }
 
+/* ============================= Tailgate ============================== */
+/* Asphalt lot, painted stall lines, grill smoke, a gingham tablecloth
+   header and cooler-blue accents. Keeps the pixel fonts. */
+[data-theme="tailgate"] {
+  --c-field: 42 42 45; /* #2a2a2d asphalt */
+  --c-field-dark: 28 28 31;
+  --c-field-light: 54 54 58;
+  --c-red: 255 99 99;
+  --c-blue: 125 211 252;
+  --c-yellow: 56 189 248; /* #38bdf8 cooler blue */
+  --c-green: 134 239 172;
+  --c-offwhite: 245 245 240;
+  --c-shadow: 0 0 0;
+}
+[data-theme="tailgate"] body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme="tailgate"] .decor-tailgate-lines {
+  display: block;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40vh;
+  background:
+    linear-gradient(transparent calc(100% - 26px), rgb(250 204 21 / 0.35) calc(100% - 26px) calc(100% - 18px), transparent calc(100% - 18px)),
+    repeating-linear-gradient(105deg, transparent 0 170px, rgb(255 255 255 / 0.16) 170px 180px);
+  -webkit-mask-image: linear-gradient(to top, #000 30%, transparent);
+  mask-image: linear-gradient(to top, #000 30%, transparent);
+}
+[data-theme="tailgate"] .decor-tailgate-smoke {
+  display: block;
+  left: 2vw;
+  bottom: 0;
+  width: 220px;
+  height: 100vh;
+}
+.decor-tailgate-smoke span {
+  position: absolute;
+  bottom: -60px;
+  left: 40px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(220 220 220 / 0.22), transparent 70%);
+  filter: blur(14px);
+  animation: tailgate-smoke 12s linear infinite;
+}
+.decor-tailgate-smoke span:nth-child(2) { animation-delay: -3s; left: 70px; }
+.decor-tailgate-smoke span:nth-child(3) { animation-delay: -6s; left: 20px; }
+.decor-tailgate-smoke span:nth-child(4) { animation-delay: -9s; left: 90px; }
+@keyframes tailgate-smoke {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(60px, -85vh) scale(2.6); opacity: 0; }
+}
+/* Red-and-white gingham tablecloth. */
+[data-theme="tailgate"] .ui-header {
+  background-color: #b0102a;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.3) 50%, transparent 50%),
+    linear-gradient(90deg, rgb(255 255 255 / 0.3) 50%, transparent 50%);
+  background-size: 28px 28px;
+  border-bottom-color: #f5f5f0;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.55);
+}
+[data-theme="tailgate"] .ui-logo {
+  color: #fff;
+}
+/* Raised panels get a cooler lid. */
+[data-theme="tailgate"] .ui-panel {
+  border-radius: 10px;
+}
+[data-theme="tailgate"] .ui-raised {
+  border-top-width: 14px;
+  border-top-color: rgb(var(--c-yellow));
+}
+[data-theme="tailgate"] .ui-button {
+  border-radius: 8px;
+}
+[data-theme="tailgate"] .ui-button-primary {
+  box-shadow:
+    inset 0 7px 0 rgb(255 255 255 / 0.55),
+    4px 4px 0 0 #000;
+}
+
+/* =========================== Frozen Tundra =========================== */
+/* A snow game: frozen turf, falling snow, frosted-glass panels and
+   icicles hanging off the nav. */
+[data-theme="tundra"] {
+  --c-field: 15 39 51; /* #0f2733 */
+  --c-field-dark: 8 24 32; /* #081820 */
+  --c-field-light: 30 64 80;
+  --c-red: 255 140 140;
+  --c-blue: 147 197 253;
+  --c-yellow: 125 211 252; /* #7dd3fc ice */
+  --c-green: 153 246 228;
+  --c-offwhite: 240 249 255;
+  --c-shadow: 2 12 18;
+}
+[data-theme="tundra"] body {
+  background-image:
+    repeating-linear-gradient(to bottom, transparent 0 118px, rgb(255 255 255 / 0.07) 118px 122px),
+    linear-gradient(to bottom, #0f2733, #163a3a 70%, #1c4a44);
+  background-attachment: fixed;
+}
+[data-theme="tundra"] :is(h1, h2, h3, h4, .font-pixel) {
+  text-shadow: 0 0 10px rgb(186 230 253 / 0.65);
+}
+[data-theme="tundra"] .decor-snow {
+  display: block;
+  inset: 0;
+  z-index: 30;
+}
+.decor-snow-near {
+  background-image:
+    radial-gradient(3px 3px at 20px 30px, #fff 50%, transparent 52%),
+    radial-gradient(2.5px 2.5px at 120px 80px, #fff 50%, transparent 52%),
+    radial-gradient(3px 3px at 70px 150px, #fff 50%, transparent 52%),
+    radial-gradient(2px 2px at 170px 180px, #fff 50%, transparent 52%);
+  background-size: 200px 200px;
+  opacity: 0.7;
+  animation: tundra-snow 9s linear infinite;
+}
+.decor-snow-far {
+  background-image:
+    radial-gradient(1.5px 1.5px at 10px 20px, #fff 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 60px 70px, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 100px 30px, #fff 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 40px 110px, #fff 50%, transparent 52%);
+  background-size: 120px 120px;
+  opacity: 0.5;
+  animation: tundra-snow-far 16s linear infinite;
+}
+@keyframes tundra-snow {
+  to { background-position: 60px 600px; }
+}
+@keyframes tundra-snow-far {
+  to { background-position: -40px 360px; }
+}
+[data-theme="tundra"] .ui-panel {
+  background-color: rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(6px);
+  border-color: rgb(230 244 251 / 0.75);
+  border-radius: 6px;
+  box-shadow: inset 0 0 22px rgb(224 242 254 / 0.18);
+}
+[data-theme="tundra"] .ui-raised {
+  box-shadow:
+    inset 0 0 22px rgb(224 242 254 / 0.18),
+    0 8px 24px rgb(0 0 0 / 0.4);
+}
+[data-theme="tundra"] .ui-header {
+  position: relative;
+  border-bottom-color: #e6f4fb;
+}
+[data-theme="tundra"] .ui-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -22px;
+  height: 18px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='18'%3E%3Cg fill='%23e6f4fb' opacity='.9'%3E%3Cpath d='M0 0 L8 0 L4 14Z'/%3E%3Cpath d='M14 0 L20 0 L17 8Z'/%3E%3Cpath d='M28 0 L38 0 L33 18Z'/%3E%3Cpath d='M46 0 L52 0 L49 10Z'/%3E%3Cpath d='M60 0 L68 0 L64 15Z'/%3E%3Cpath d='M76 0 L82 0 L79 7Z'/%3E%3C/g%3E%3C/svg%3E") repeat-x;
+}
+[data-theme="tundra"] .ui-button-primary {
+  background: linear-gradient(180deg, #f0f9ff, #7dd3fc);
+  border-color: #f0f9ff;
+}
+
+/* =========================== Monday Night ============================ */
+/* Prime-time broadcast: a TV score bug for a title, stadium-light glare,
+   glossy panels with lower-third headings. */
+[data-theme="mondaynight"] {
+  --c-field: 5 7 13; /* #05070d */
+  --c-field-dark: 0 0 0;
+  --c-field-light: 27 34 51; /* #1b2233 */
+  --c-red: 239 68 68;
+  --c-blue: 96 165 250;
+  --c-yellow: 245 183 0; /* #f5b700 gold */
+  --c-green: 74 222 128;
+  --c-offwhite: 240 240 245;
+  --c-shadow: 0 0 0;
+}
+[data-theme="mondaynight"] body {
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgb(255 255 255 / 0.08), transparent 60%),
+    linear-gradient(to bottom, #05070d 60%, #07140c);
+  background-attachment: fixed;
+}
+[data-theme="mondaynight"] .decor-mnf-lights {
+  display: block;
+  inset: 0;
+  background:
+    radial-gradient(circle at 3% 16%, rgb(255 255 255 / 0.5) 0, rgb(255 236 179 / 0.2) 5%, transparent 26%),
+    radial-gradient(circle at 97% 16%, rgb(255 255 255 / 0.5) 0, rgb(255 236 179 / 0.2) 5%, transparent 26%);
+}
+[data-theme="mondaynight"] .ui-logo {
+  display: none;
+}
+[data-theme="mondaynight"] .ui-header {
+  background: linear-gradient(180deg, #11182a, #05070d);
+  border-bottom: 3px solid rgb(var(--c-yellow));
+}
+[data-theme="mondaynight"] .ui-panel {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 45%);
+  border-color: rgb(var(--c-yellow) / 0.45);
+  border-top: 6px solid rgb(var(--c-yellow));
+}
+/* Lower-third: the panel's heading sits on a gold slanted bar. */
+[data-theme="mondaynight"] .ui-panel > :is(h1, h2):first-child {
+  align-self: flex-start;
+  display: inline-block;
+  color: #05070d;
+  background: linear-gradient(180deg, #ffd34d, rgb(var(--c-yellow)));
+  padding: 0.45em 1.6em 0.45em 0.7em;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+[data-theme="mondaynight"] .ui-button {
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.6);
+}
+[data-theme="mondaynight"] .ui-button-primary {
+  background: linear-gradient(180deg, #ffd34d, rgb(var(--c-yellow)) 55%, #c99400);
+  border-color: #05070d;
+}
+[data-theme="mondaynight"] .ui-button-secondary {
+  background: linear-gradient(180deg, #1f2940, #0b1020);
+}
+[data-theme="mondaynight"] .bug-mnf {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1c2640, #070b16);
+  border-bottom: 3px solid rgb(var(--c-yellow));
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.bug-mnf > * {
+  display: flex;
+  align-items: center;
+  padding: 0.7rem 1rem;
+}
+.bug-mnf-live {
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.6rem;
+  animation: mnf-live 1.6s ease-in-out infinite;
+}
+.bug-mnf-title {
+  font-size: clamp(0.85rem, 3vw, 1.2rem);
+  color: #fff;
+}
+.bug-mnf-tag {
+  background: linear-gradient(180deg, #ffd34d, #f5b700);
+  color: #05070d;
+  font-size: 0.6rem;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  padding-left: 1.4rem !important;
+  padding-right: 1.4rem !important;
+}
+.bug-mnf-ticker {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.55rem;
+  color: rgb(240 240 245 / 0.75);
+  animation: mnf-ticker 14s linear infinite;
+}
+@keyframes mnf-live {
+  50% { opacity: 0.55; }
+}
+@keyframes mnf-ticker {
+  from { transform: translateX(100%); }
+  to { transform: translateX(-100%); }
+}
+@media (max-width: 640px) {
+  .bug-mnf-ticker { display: none !important; }
+  .bug-mnf > * { padding: 0.6rem 0.55rem; }
+  .bug-mnf-tag { padding-left: 1rem !important; padding-right: 1rem !important; }
+}
+
 /* ========================== Loser's Theme ============================ */
 /* Forced on last week's last-place finisher (see getReigning). Pastel,
    Comic-Sans-ish, stickers everywhere. A light theme, like Box Score. */
@@ -557,7 +839,11 @@ body > :not(.theme-decor) {
   [data-theme="arcade"] .decor-arcade-grid,
   [data-theme="arcade"] .decor-crt,
   .marquee-arcade-blink,
-  [data-theme="loser"] .decor-loser-ribbon {
+  [data-theme="loser"] .decor-loser-ribbon,
+  .decor-tailgate-smoke span,
+  .decor-snow,
+  .bug-mnf-live,
+  .bug-mnf-ticker {
     animation: none;
   }
 }
