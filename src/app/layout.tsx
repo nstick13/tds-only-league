@@ -1,30 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Cabin_Sketch,
-  Old_Standard_TT,
-  Patrick_Hand,
-  Playfair_Display,
-  Press_Start_2P,
-  UnifrakturMaguntia,
-  VT323,
-} from "next/font/google";
+import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import "./globals.css";
 import { THEME_COOKIE, resolveTheme } from "@/lib/themes";
 import { ThemeDecor } from "@/components/theme/ThemeDecor";
 
+// Fonts are self-hosted from src/fonts (latin subsets, all OFL) rather than
+// fetched from Google at build time. With next/font/google, Vercel's server
+// and CSS builds hashed Press Start 2P and VT323 differently, so the page
+// asked for a font name the stylesheet never defined and fell back to a
+// system font. Local files hash the same in every build.
+//
 // Retro font pairing for the whole app:
 // - Press Start 2P: headings, labels, scores (blocky 8-bit display type)
 // - VT323: body / dense text (readable monospace with a retro-terminal feel)
-const pressStart2P = Press_Start_2P({
-  subsets: ["latin"],
+const pressStart2P = localFont({
+  src: "../fonts/press-start-2p-400.woff2",
   weight: "400",
   variable: "--font-press-start",
   display: "swap",
 });
 
-const vt323 = VT323({
-  subsets: ["latin"],
+const vt323 = localFont({
+  src: "../fonts/vt323-400.woff2",
   weight: "400",
   variable: "--font-vt323",
   display: "swap",
@@ -32,44 +30,46 @@ const vt323 = VT323({
 
 // Theme fonts. Not preloaded: only the chosen theme's faces get downloaded.
 // Chalkboard
-const cabinSketch = Cabin_Sketch({
-  subsets: ["latin"],
-  weight: ["400", "700"],
+const cabinSketch = localFont({
+  src: [
+    { path: "../fonts/cabin-sketch-400.woff2", weight: "400" },
+    { path: "../fonts/cabin-sketch-700.woff2", weight: "700" },
+  ],
   variable: "--font-cabin-sketch",
   display: "swap",
   preload: false,
 });
-const patrickHand = Patrick_Hand({
-  subsets: ["latin"],
+const patrickHand = localFont({
+  src: "../fonts/patrick-hand-400.woff2",
   weight: "400",
   variable: "--font-patrick-hand",
   display: "swap",
   preload: false,
 });
-// Box Score
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["700", "900"],
+// Box Score (Playfair is a variable font: one file covers 700-900)
+const playfair = localFont({
+  src: "../fonts/playfair-display.woff2",
+  weight: "700 900",
   variable: "--font-playfair",
   display: "swap",
   preload: false,
 });
-const oldStandard = Old_Standard_TT({
-  subsets: ["latin"],
-  weight: ["400", "700"],
+const oldStandard = localFont({
+  src: [
+    { path: "../fonts/old-standard-tt-400.woff2", weight: "400" },
+    { path: "../fonts/old-standard-tt-700.woff2", weight: "700" },
+  ],
   variable: "--font-old-standard",
   display: "swap",
   preload: false,
 });
-
-const blackletter = UnifrakturMaguntia({
-  subsets: ["latin"],
+const blackletter = localFont({
+  src: "../fonts/unifrakturmaguntia-400.woff2",
   weight: "400",
   variable: "--font-blackletter",
   display: "swap",
   preload: false,
 });
-
 const fontVariables = [
   pressStart2P,
   vt323,
