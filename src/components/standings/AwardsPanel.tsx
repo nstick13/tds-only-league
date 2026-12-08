@@ -22,13 +22,14 @@ export function AwardsPanel({ stageName, awards, nameByManagerId, playerById }: 
   };
   const pickLabel = (p: AwardPick) => (p.pickNumber != null ? `pick #${p.pickNumber}` : "added late");
 
-  const items: { icon: string; title: string; who: string; line: string }[] = [];
+  const items: { icon: string; title: string; who: string; line: string; about: string }[] = [];
   if (awards.winner) {
     items.push({
       icon: "👑",
       title: "Week Winner",
       who: manager(awards.winner.managerId),
       line: `${awards.winner.points} pts · ${tdLabel(awards.winner.tds)}`,
+      about: "Most points. Wears the 👑 until next week is final.",
     });
   }
   if (awards.steal) {
@@ -37,6 +38,7 @@ export function AwardsPanel({ stageName, awards, nameByManagerId, playerById }: 
       title: "Steal of the Week",
       who: manager(awards.steal.managerId),
       line: `${player(awards.steal)}, ${pickLabel(awards.steal)} · ${tdLabel(awards.steal.tds)}`,
+      about: "The latest pick in the draft who scored a TD.",
     });
   }
   if (awards.vulture) {
@@ -45,6 +47,7 @@ export function AwardsPanel({ stageName, awards, nameByManagerId, playerById }: 
       title: "Vulture",
       who: manager(awards.vulture.managerId),
       line: `${player(awards.vulture)} · ${tdLabel(awards.vulture.tds)}`,
+      about: "The single player with the most TDs (2 or more).",
     });
   }
   if (awards.bust) {
@@ -53,6 +56,7 @@ export function AwardsPanel({ stageName, awards, nameByManagerId, playerById }: 
       title: "Bust of the Week",
       who: manager(awards.bust.managerId),
       line: `${player(awards.bust)}, ${pickLabel(awards.bust)} · 0 TDs`,
+      about: "The earliest pick in the draft who didn't score.",
     });
   }
   if (awards.spoon) {
@@ -60,7 +64,8 @@ export function AwardsPanel({ stageName, awards, nameByManagerId, playerById }: 
       icon: "🥄",
       title: "Wooden Spoon",
       who: manager(awards.spoon.managerId),
-      line: `${awards.spoon.points} pts · gets the Loser's Theme`,
+      line: `${awards.spoon.points} pts · ${tdLabel(awards.spoon.tds)}`,
+      about: "Fewest points. Stuck in the Loser's Theme until next week is final.",
     });
   }
 
@@ -84,6 +89,7 @@ export function AwardsPanel({ stageName, awards, nameByManagerId, playerById }: 
               </span>
               <span className="font-pixel text-xs text-retro-yellow truncate">{item.who}</span>
               <span className="font-mono text-base text-retro-offwhite/80">{item.line}</span>
+              <span className="font-mono text-sm text-retro-offwhite/55 italic">{item.about}</span>
             </span>
           </li>
         ))}
